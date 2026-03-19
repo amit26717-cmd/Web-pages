@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Contact Us – PoultryHub{% endblock %}
+{% block content %}
+
+<section class="contact-hero">
+  <div class="container">
+    <h1 style="font-family:'Playfair Display',serif;font-weight:900;font-size:2.8rem;margin-bottom:16px">Get In Touch</h1>
+    <p style="font-size:1.1rem;opacity:0.8;max-width:500px;margin:0 auto">We're here to help farmers, buyers, and delivery partners across India.</p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4 mb-5">
+    <div class="col-md-4">
+      <div class="contact-card">
+        <div class="contact-icon">📞</div>
+        <h5 style="color:var(--green-deep);font-weight:700">Call Us</h5>
+        <p class="text-muted" style="font-size:0.88rem">Mon–Sat, 9am to 6pm</p>
+        <a href="tel:+911800POULTRY" style="color:var(--green-main);font-weight:700;font-size:1.05rem">+91 1800-POULTRY</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="contact-card">
+        <div class="contact-icon">📧</div>
+        <h5 style="color:var(--green-deep);font-weight:700">Email Us</h5>
+        <p class="text-muted" style="font-size:0.88rem">We reply within 24 hours</p>
+        <a href="mailto:support@poultryhub.in" style="color:var(--green-main);font-weight:700">support@poultryhub.in</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="contact-card">
+        <div class="contact-icon">💬</div>
+        <h5 style="color:var(--green-deep);font-weight:700">WhatsApp</h5>
+        <p class="text-muted" style="font-size:0.88rem">Quick help on WhatsApp</p>
+        <a href="https://wa.me/911800000000" style="color:var(--green-main);font-weight:700">Chat Now</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-7">
+      <div class="dash-card">
+        <div class="dash-card-title"><i class="bi bi-envelope" style="color:var(--green-main)"></i> Send Us a Message</div>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Your Name</label><input type="text" class="form-control" placeholder="Full name"></div>
+          <div class="col-md-6"><label class="form-label">Mobile Number</label><input type="tel" class="form-control" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="col-12"><label class="form-label">Email</label><input type="email" class="form-control" placeholder="your@email.com"></div>
+          <div class="col-12">
+            <label class="form-label">I am a...</label>
+            <select class="form-select">
+              <option>Select your role</option>
+              <option>Farmer</option>
+              <option>Buyer</option>
+              <option>Delivery Partner</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="col-12"><label class="form-label">Message</label><textarea class="form-control" rows="4" placeholder="Describe your query or issue..."></textarea></div>
+          <div class="col-12">
+            <button class="btn-primary-green" onclick="alert('Thank you! We will respond within 24 hours.')">
+              <i class="bi bi-send me-2"></i>Send Message
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="dash-card mb-3">
+        <div class="dash-card-title"><i class="bi bi-question-circle" style="color:var(--green-main)"></i> FAQ</div>
+        <div class="accordion accordion-flush" id="faq">
+          {% set faqs = [
+            ('How do I register as a farmer?', 'Click "Join Free" in the navigation and select "As Farmer". Complete the form and verify your phone.'),
+            ('Is registration free?', 'Yes! Registration is completely free for farmers, buyers, and delivery partners.'),
+            ('How does delivery work?', 'Farmers can assign verified delivery partners to orders. Buyers can also choose self-pickup.'),
+            ('How are farmers verified?', 'All farmers are reviewed and approved by our admin team before appearing in listings.'),
+          ] %}
+          {% for q, a in faqs %}
+          <div class="accordion-item border-0 border-bottom">
+            <h2 class="accordion-header">
+              <button class="accordion-button collapsed py-3" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}" style="font-size:0.88rem;font-weight:600;background:transparent;color:var(--green-deep)">
+                {{ q }}
+              </button>
+            </h2>
+            <div id="faq{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faq">
+              <div class="accordion-body pt-0 pb-3" style="font-size:0.85rem;color:var(--text-soft)">{{ a }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

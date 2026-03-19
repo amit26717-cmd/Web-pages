@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP – PoultryHub{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card text-center" style="max-width:480px">
+      <div style="background:linear-gradient(135deg,var(--green-deep),var(--green-mid));padding:48px 40px;border-radius:20px 20px 0 0">
+        <div style="font-size:3.5rem;margin-bottom:12px">📱</div>
+        <h2 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900;margin:0">Verify Your Phone</h2>
+        <p style="color:rgba(255,255,255,0.7);margin-top:8px;font-size:0.9rem">We've sent a 6-digit OTP to your mobile number</p>
+      </div>
+      <div style="padding:40px">
+        <form method="POST">
+          <div class="mb-4">
+            <label class="form-label fw-600" style="color:var(--green-deep)">Enter 6-digit OTP</label>
+            <input type="text" name="otp" class="form-control text-center fw-bold" placeholder="• • • • • •"
+                   maxlength="6" style="font-size:1.8rem;letter-spacing:0.5em;padding:16px;border-radius:12px;border:2px solid var(--green-mist)" required autofocus>
+            <small class="text-muted mt-2 d-block">Check the flash message above for demo OTP</small>
+          </div>
+          <button type="submit" class="btn-primary-green mb-3">
+            <i class="bi bi-check-circle me-2"></i>Verify & Continue
+          </button>
+        </form>
+        <p style="font-size:0.85rem;color:var(--text-soft)">
+          Didn't get the OTP? <a href="{{ url_for('home') }}" style="color:var(--green-main)">Try again</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

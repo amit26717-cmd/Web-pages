@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Register as {{ user_type|title }} – PoultryHub{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card">
+      <div class="row g-0">
+        <div class="col-lg-5 auth-left">
+          {% if user_type == 'farmer' %}
+            <div style="font-size:4rem;margin-bottom:20px">🌾</div>
+            <h2>Join as a Farmer</h2>
+            <p>Start selling your fresh poultry directly to buyers across India. Free registration, easy setup.</p>
+            <ul style="color:rgba(255,255,255,0.7);padding-left:20px;margin-top:24px;line-height:2">
+              <li>Free listing creation</li>
+              <li>GPS-based buyer discovery</li>
+              <li>Delivery partner network</li>
+              <li>Real-time order management</li>
+              <li>Rating system for trust</li>
+            </ul>
+          {% elif user_type == 'delivery' %}
+            <div style="font-size:4rem;margin-bottom:20px">🚚</div>
+            <h2>Become a Delivery Partner</h2>
+            <p>Earn money by delivering fresh poultry. Flexible working hours, choose your delivery zone.</p>
+            <ul style="color:rgba(255,255,255,0.7);padding-left:20px;margin-top:24px;line-height:2">
+              <li>Flexible hours</li>
+              <li>Choose delivery areas</li>
+              <li>Accept or reject orders</li>
+              <li>Direct contact with farmers</li>
+            </ul>
+          {% else %}
+            <div style="font-size:4rem;margin-bottom:20px">🛒</div>
+            <h2>Join as a Buyer</h2>
+            <p>Access fresh farm-to-table chicken directly from verified farmers near you.</p>
+            <ul style="color:rgba(255,255,255,0.7);padding-left:20px;margin-top:24px;line-height:2">
+              <li>Find farmers near you</li>
+              <li>Compare prices and ratings</li>
+              <li>Pick up or get delivery</li>
+              <li>Call & WhatsApp farmers</li>
+            </ul>
+          {% endif %}
+          <div class="mt-4 pt-3" style="border-top:1px solid rgba(255,255,255,0.15)">
+            <p style="font-size:0.85rem;opacity:0.65;margin-bottom:8px">Already have an account?</p>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm rounded-pill px-4">Login Here</a>
+          </div>
+        </div>
+        <div class="col-lg-7 auth-right">
+          <h3 class="mb-1" style="font-family:'Playfair Display',serif;color:var(--green-deep);font-weight:900">Create Your Account</h3>
+          <p class="text-muted mb-4" style="font-size:0.88rem">All fields marked * are required. OTP will be sent to verify your phone.</p>
+
+          <form method="POST" action="{{ url_for('register', user_type=user_type) }}">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                <input type="text" name="name" class="form-control" placeholder="Your full name" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Mobile Number *</label>
+                <div class="input-group">
+                  <span class="input-group-text">+91</span>
+                  <input type="tel" name="phone" class="form-control" placeholder="10-digit mobile" maxlength="10" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="your@email.com">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Password *</label>
+                <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required minlength="6">
+              </div>
+
+              {% if user_type == 'farmer' %}
+              <div class="col-12"><hr class="my-1"><small class="text-muted fw-600">Farm Details</small></div>
+              <div class="col-md-6">
+                <label class="form-label">Farm Name *</label>
+                <input type="text" name="farm_name" class="form-control" placeholder="e.g. Ravi Poultry Farm" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">State *</label>
+                <select name="state" class="form-select" required>
+                  <option value="">Select State</option>
+                  {% for s in ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Delhi'] %}
+                  <option>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">District *</label>
+                <input type="text" name="district" class="form-control" placeholder="Your district" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Pincode *</label>
+                <input type="text" name="pincode" class="form-control" placeholder="6-digit pincode" maxlength="6" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Farm Address *</label>
+                <textarea name="farm_address" class="form-control" rows="2" placeholder="Complete farm address" required></textarea>
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mt-4">
+              <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" required id="terms">
+                <label class="form-check-label" for="terms" style="font-size:0.85rem">
+                  I agree to the <a href="#" style="color:var(--green-main)">Terms & Conditions</a> and <a href="#" style="color:var(--green-main)">Privacy Policy</a>
+                </label>
+              </div>
+              <button type="submit" class="btn-primary-green">
+                <i class="bi bi-shield-check me-2"></i>Send OTP & Verify
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-4 d-flex gap-3 align-items-center" style="padding:16px;background:var(--green-foam);border-radius:10px">
+            <div style="font-size:2rem">🔒</div>
+            <div style="font-size:0.8rem;color:var(--text-soft)">Your data is secure. We never share your information with third parties without consent.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}PoultryHub – Farm Fresh Chicken Marketplace India{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-badge animate-in"><i class="bi bi-shield-check-fill text-success"></i> Trusted by 1000+ Farmers Across India</div>
+        <h1 class="hero-title animate-in delay-1">India's <span>Fresh Poultry</span> Marketplace 🐓</h1>
+        <p class="hero-subtitle animate-in delay-2">Connect directly with verified poultry farmers near you. Get fresh farm-to-table chicken at fair prices with doorstep delivery.</p>
+        <div class="hero-cta animate-in delay-3">
+          <a href="{{ url_for('farmers_directory') }}" class="btn-hero-primary"><i class="bi bi-search"></i> Find Farmers Near You</a>
+          <a href="{{ url_for('register', user_type='farmer') }}" class="btn-hero-secondary"><i class="bi bi-plus-circle"></i> Sell Your Chicken</a>
+        </div>
+      </div>
+      <div class="col-lg-6 text-center d-none d-lg-block">
+        <div class="hero-illustration">🐓</div>
+        <div class="d-flex justify-content-center gap-3 mt-3">
+          <div class="hero-pill"><i class="bi bi-geo-alt-fill"></i> GPS Search</div>
+          <div class="hero-pill"><i class="bi bi-truck"></i> Home Delivery</div>
+          <div class="hero-pill"><i class="bi bi-star-fill"></i> Verified Farms</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-wave">
+    <svg viewBox="0 0 1200 100" preserveAspectRatio="none" style="width:100%;height:60px;display:block;">
+      <path d="M0,60 C400,100 800,20 1200,60 L1200,100 L0,100 Z" fill="#fef9ef"/>
+    </svg>
+  </div>
+</section>
+
+<style>
+.hero-pill { background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2); border-radius:50px; padding:6px 14px; color:#fff; font-size:0.8rem; display:inline-flex; align-items:center; gap:6px; }
+</style>
+
+<!-- STATS -->
+<div class="container">
+  <div class="stats-bar animate-in delay-2">
+    <div class="row align-items-center g-3">
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-number" data-count="{{ stats.farmers }}">{{ stats.farmers }}</span>
+        <span class="stat-label">Verified Farmers</span>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-number" data-count="{{ stats.buyers }}">{{ stats.buyers }}</span>
+        <span class="stat-label">Happy Buyers</span>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-number" data-count="{{ stats.orders }}">{{ stats.orders }}</span>
+        <span class="stat-label">Orders Placed</span>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <span class="stat-number" data-count="{{ stats.states }}">{{ stats.states }}</span>
+        <span class="stat-label">States Covered</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOP FARMERS -->
+<section class="py-80 mt-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow">🏆 Top Rated</div>
+      <h2 class="section-title">Trusted <span>Farmers</span> Near You</h2>
+      <p class="section-subtitle">Verified poultry farmers with the highest ratings from real buyers across India.</p>
+    </div>
+    <div class="row g-4">
+      {% for card in farmer_cards %}
+      {% set farmer = card['f'] %}
+      <div class="col-lg-4 col-md-6">
+        <div class="farmer-card h-100">
+          <div class="farmer-card-header">
+            <div class="d-flex align-items-center gap-3">
+              <div class="farmer-avatar">
+                {% if farmer['profile_image'] %}
+                  <img src="{{ url_for('static', filename='images/uploads/' + farmer['profile_image']) }}" alt="" style="width:72px;height:72px;border-radius:50%;object-fit:cover">
+                {% else %}🌾{% endif %}
+              </div>
+              <div>
+                <div class="farmer-name" style="color:#fff">{{ farmer['farm_name'] or farmer['name'] }}</div>
+                <div style="color:rgba(255,255,255,0.7);font-size:0.82rem">{{ farmer['name'] }}</div>
+                <div class="stars-row mt-1">
+                  {% for i in range(farmer['avg_rating']|int) %}⭐{% endfor %}
+                  <span style="color:rgba(255,255,255,0.7);font-size:0.78rem;margin-left:4px">{{ farmer['avg_rating'] }} ({{ farmer['total_ratings'] }})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="farmer-card-body">
+            <div class="location-badge mb-3"><i class="bi bi-geo-alt"></i>{{ farmer['district'] }}, {{ farmer['state'] }}</div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div style="font-size:0.78rem;color:var(--text-soft)">Delivery</div>
+                <div style="font-weight:600;color:var(--green-main);font-size:0.85rem">
+                  {% if farmer['delivery_available'] %}✅ Available{% else %}❌ Unavailable{% endif %}
+                </div>
+              </div>
+              <div class="col-6">
+                <div style="font-size:0.78rem;color:var(--text-soft)">Charge</div>
+                <div style="font-weight:600;color:var(--green-deep);font-size:0.85rem">₹{{ farmer['delivery_charge'] }}/order</div>
+              </div>
+            </div>
+            {% if card['listings'] %}
+            <div class="mb-3">
+              {% for l in card['listings'] %}
+              <div class="d-flex justify-content-between align-items-center py-1 border-bottom border-light">
+                <span style="font-size:0.83rem">🐔 {{ l['title'] }}</span>
+                <span style="font-weight:700;color:var(--green-mid)">₹{{ l['price_per_kg'] }}/kg</span>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <a href="{{ url_for('farmer_profile', fid=farmer['id']) }}" class="btn-view-farmer w-100 justify-content-center">View Profile <i class="bi bi-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('farmers_directory') }}" class="btn btn-outline-success btn-lg rounded-pill px-5">View All Farmers <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- LATEST LISTINGS -->
+<section class="py-5" style="background:var(--green-foam)">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow">🛒 Fresh Stock</div>
+      <h2 class="section-title">Latest <span>Listings</span></h2>
+      <p class="section-subtitle">Fresh chicken listings updated daily from farmers across India.</p>
+    </div>
+    <div class="row g-4">
+      {% for listing in listings %}
+      <div class="col-lg-3 col-md-6">
+        <div class="listing-card h-100">
+          <div class="listing-img">
+            {% if listing['image'] %}
+              <img src="{{ url_for('static', filename='images/uploads/' + listing['image']) }}" alt="{{ listing['title'] }}">
+            {% else %}
+              🐔
+            {% endif %}
+          </div>
+          <div class="listing-body">
+            <div class="listing-type">{{ listing['chicken_type']|title }}</div>
+            <div class="listing-title mb-1">{{ listing['title'] }}</div>
+            <div style="font-size:0.78rem;color:var(--text-soft);margin-bottom:8px">by {{ listing['farm_name'] or listing['farmer_name'] }}</div>
+            <div class="d-flex align-items-baseline gap-1 mb-3">
+              <span class="listing-price">₹{{ listing['price_per_kg'] }}</span>
+              <span class="listing-price-unit">/kg</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <span style="font-size:0.78rem;color:var(--text-soft)">Stock: {{ listing['stock_kg'] }}kg</span>
+              {% if session.user_id %}
+                <a href="{{ url_for('place_order', listing_id=listing['id']) }}" class="btn-order">Order Now</a>
+              {% else %}
+                <a href="{{ url_for('login') }}" class="btn-order">Buy Now</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-eyebrow">⚡ Simple Process</div>
+      <h2 class="section-title">How <span>PoultryHub</span> Works</h2>
+    </div>
+    <div class="row g-4">
+      {% set steps = [
+        ('🔍','Find Farmers','Search by location or GPS. Browse verified farmers near you.'),
+        ('🐔','Choose Chicken','View listings, check prices, stock and farmer ratings.'),
+        ('🛒','Place Order','Order online for pickup or home delivery at your choice.'),
+        ('🚚','Get Delivery','Our delivery partners bring fresh chicken to your door.'),
+      ] %}
+      {% for icon, title, desc in steps %}
+      <div class="col-md-3 col-sm-6">
+        <div class="step-card">
+          <div class="step-number">{{ loop.index }}</div>
+          <div class="step-icon">{{ icon }}</div>
+          <div class="step-title">{{ title }}</div>
+          <div class="step-desc">{{ desc }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- JOIN CTA -->
+<section class="py-5" style="background:var(--green-deep)">
+  <div class="container text-center">
+    <h2 class="section-title" style="color:#fff">Ready to Join <span style="color:var(--gold)">PoultryHub?</span></h2>
+    <p style="color:rgba(255,255,255,0.7);margin-bottom:36px;font-size:1.05rem">Choose your role and start today. It's completely free to register!</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="{{ url_for('register', user_type='farmer') }}" class="btn btn-warning btn-lg rounded-pill px-4"><i class="bi bi-tree me-2"></i>I'm a Farmer</a>
+      <a href="{{ url_for('register', user_type='buyer') }}" class="btn btn-light btn-lg rounded-pill px-4"><i class="bi bi-cart me-2"></i>I Want to Buy</a>
+      <a href="{{ url_for('register', user_type='delivery') }}" class="btn btn-outline-light btn-lg rounded-pill px-4"><i class="bi bi-truck me-2"></i>Delivery Partner</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

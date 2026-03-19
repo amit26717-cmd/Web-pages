@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Login – PoultryHub{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="auth-card" style="max-width:520px">
+      <div class="row g-0">
+        <div class="col-12 auth-left text-center" style="background:linear-gradient(135deg,var(--green-deep),var(--green-mid));padding:40px">
+          <div style="font-size:3rem;margin-bottom:12px">🐓</div>
+          <h2 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900">Welcome Back!</h2>
+          <p style="color:rgba(255,255,255,0.7);font-size:0.9rem">Log in to manage your PoultryHub account</p>
+        </div>
+        <div class="col-12 auth-right">
+          <form method="POST">
+            <div class="mb-3">
+              <label class="form-label">Mobile Number</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                <input type="tel" name="phone" class="form-control" placeholder="10-digit mobile number" required>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label">Password</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input type="password" name="password" id="pwdField" class="form-control" placeholder="Your password" required>
+                <button class="btn btn-outline-secondary" type="button" onclick="togglePwd()"><i class="bi bi-eye" id="eyeIcon"></i></button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-green mb-3"><i class="bi bi-box-arrow-in-right me-2"></i>Login</button>
+          </form>
+          <div class="text-center">
+            <p class="text-muted" style="font-size:0.85rem">Don't have an account?</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+              <a href="{{ url_for('register', user_type='farmer') }}" class="btn btn-sm btn-outline-success rounded-pill">🌾 Farmer</a>
+              <a href="{{ url_for('register', user_type='buyer') }}" class="btn btn-sm btn-outline-success rounded-pill">🛒 Buyer</a>
+              <a href="{{ url_for('register', user_type='delivery') }}" class="btn btn-sm btn-outline-success rounded-pill">🚚 Delivery</a>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded" style="background:var(--green-foam);font-size:0.78rem;color:var(--text-soft)">
+            <strong>Demo Accounts:</strong><br>
+            Admin: 9000000000 / admin123<br>
+            Farmer: 9111111111 / farmer123<br>
+            Buyer: 9777777777 / buyer123<br>
+            Delivery: 9888888888 / delivery123
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function togglePwd(){
+  const f=document.getElementById('pwdField');
+  const i=document.getElementById('eyeIcon');
+  if(f.type==='password'){f.type='text';i.className='bi bi-eye-slash';}
+  else{f.type='password';i.className='bi bi-eye';}
+}
+</script>
+{% endblock %}

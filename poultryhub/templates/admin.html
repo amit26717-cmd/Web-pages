@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel – PoultryHub{% endblock %}
+{% block content %}
+
+<div style="background:var(--green-deep);padding:24px 0">
+  <div class="container d-flex align-items-center justify-content-between">
+    <h2 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900;margin:0">🛡️ Admin Panel</h2>
+    <span style="color:var(--green-pale);font-size:0.85rem">Welcome, {{ session.user_name }}</span>
+  </div>
+</div>
+
+<div class="admin-nav">
+  <div class="container d-flex gap-1 flex-wrap">
+    <a href="#pending" class="admin-tab active">⏳ Pending
+      <span class="badge bg-warning text-dark ms-1">{{ pending_farmers|length + pending_delivery|length }}</span>
+    </a>
+    <a href="#farmers" class="admin-tab">🌾 Farmers <span class="badge bg-secondary ms-1">{{ all_farmers|length }}</span></a>
+    <a href="#listings" class="admin-tab">📋 Listings</a>
+    <a href="#orders" class="admin-tab">🛒 Orders</a>
+    <a href="#reviews" class="admin-tab">⭐ Reviews</a>
+  </div>
+</div>
+
+<div class="container py-4">
+
+  <!-- ── PENDING APPROVALS ─────────────────────────────────────────────── -->
+  <section id="pending" class="mb-5">
+    <h4 style="color:var(--green-deep);font-weight:700;margin-bottom:20px">⏳ Pending Approvals</h4>
+
+    {% if pending_farmers %}
+    <h6 class="text-muted text-uppercase mb-2" style="font-size:0.75rem;letter-spacing:.08em">Farmers Awaiting Approval</h6>
+    <div class="row g-3 mb-4">
+      {% for f in pending_farmers %}
+      <div class="col-md-6">
+        <div class="dash-card">
+          <div class="d-flex gap-3 align-items-start">
+            <div style="font-size:2rem">🌾</div>
+            <div class="flex-grow-1">
+              <div style="font-weight:700;color:var(--green-deep)">{{ f['name'] }}</div>
+              <div style="font-size:0.82rem;color:var(--text-soft)">{{ f['farm_name'] }} · {{ f['district'] }}, {{ f['state'] }}</div>
+              <div style="font-size:0.8rem;color:var(--text-soft)">📞 {{ f['phone'] }} · {{ f['created_at'][:10] }}</div>
+            </div>
+            <div class="d-flex flex-column gap-2">
+              <form method="POST" action="{{ url_for('admin_approve', uid=f['id']) }}">
+                <button class="btn btn-sm btn-success rounded-pill px-3">✅ Approve</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin_reject', uid=f['id']) }}">
+                <button class="btn btn-sm btn-danger rounded-pill px-3">❌ Reject</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if pending_delivery %}
+    <h6 class="text-muted text-uppercase mb-2" style="font-size:0.75rem;letter-spacing:.08em">Delivery Partners Awaiting Approval</h6>
+    <div class="row g-3">
+      {% for dp in pending_delivery %}
+      <div class="col-md-6">
+        <div class="dash-card">
+          <div class="d-flex gap-3 align-items-start">
+            <div style="font-size:2rem">🚚</div>
+            <div class="flex-grow-1">
+              <div style="font-weight:700;color:var(--green-deep)">{{ dp['name'] }}</div>
+              <div style="font-size:0.8rem;color:var(--text-soft)">📞 {{ dp['phone'] }} · {{ dp['created_at'][:10] }}</div>
+            </div>
+            <div class="d-flex flex-column gap-2">
+              <form method="POST" action="{{ url_for('admin_approve', uid=dp['id']) }}">
+                <button class="btn btn-sm btn-success rounded-pill px-3">✅ Approve</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin_reject', uid=dp['id']) }}">
+                <button class="btn btn-sm btn-danger rounded-pill px-3">❌ Reject</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not pending_farmers and not pending_delivery %}
+    <div class="dash-card text-center py-4" style="color:var(--text-soft)">
+      <div style="font-size:2.5rem;margin-bottom:8px">✅</div>
+      <p class="mb-0">No pending approvals — all accounts reviewed.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- ── ALL FARMERS ────────────────────────────────────────────────────── -->
+  <section id="farmers" class="mb-5">
+    <h4 style="color:var(--green-deep);font-weight:700;margin-bottom:20px">🌾 All Farmers ({{ all_farmers|length }})</h4>
+    <div class="dash-card">
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Farm</th><th>Location</th><th>Rating</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+          {% for f in all_farmers %}
+          <tr>
+            <td>{{ f['id'] }}</td>
+            <td style="font-weight:600">{{ f['name'] }}</td>
+            <td>{{ f['farm_name'] or '—' }}</td>
+            <td>{{ f['district'] }}, {{ f['state'] }}</td>
+            <td>{{ f['avg_rating'] }}⭐ <small class="text-muted">({{ f['total_ratings'] }})</small></td>
+            <td>
+              {% if f['is_approved'] and f['is_active'] %}
+                <span class="status-badge status-approved">Approved</span>
+              {% elif not f['is_approved'] and f['is_active'] %}
+                <span class="status-badge status-pending">Pending</span>
+              {% else %}
+                <span class="status-badge status-rejected">Deactivated</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('farmer_profile', fid=f['id']) }}"
+                 class="btn btn-outline-primary"
+                 style="font-size:0.72rem;padding:3px 10px;border-radius:50px">View</a>
+              {% if not f['is_approved'] and f['is_active'] %}
+              <form method="POST" action="{{ url_for('admin_approve', uid=f['id']) }}" style="display:inline">
+                <button class="btn btn-outline-success"
+                        style="font-size:0.72rem;padding:3px 10px;border-radius:50px">Approve</button>
+              </form>
+              {% endif %}
+              {% if f['is_active'] %}
+              <form method="POST" action="{{ url_for('admin_reject', uid=f['id']) }}" style="display:inline">
+                <button class="btn btn-outline-danger"
+                        style="font-size:0.72rem;padding:3px 10px;border-radius:50px">Deactivate</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LISTINGS ──────────────────────────────────────────────────────── -->
+  <section id="listings" class="mb-5">
+    <h4 style="color:var(--green-deep);font-weight:700;margin-bottom:20px">📋 Recent Listings</h4>
+    <div class="dash-card">
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr><th>#</th><th>Title</th><th>Type</th><th>Farmer</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+          {% for l in all_listings %}
+          <tr>
+            <td>{{ l['id'] }}</td>
+            <td style="font-weight:600">{{ l['title'] }}</td>
+            <td><span class="badge bg-success bg-opacity-25 text-success">{{ l['chicken_type']|title }}</span></td>
+            <td>{{ l['farm_name'] or l['farmer_name'] }}</td>
+            <td>₹{{ l['price_per_kg'] }}/kg</td>
+            <td>{{ l['stock_kg'] }}kg</td>
+            <td>
+              <span class="status-badge {{ 'status-approved' if l['is_active'] else 'status-rejected' }}">
+                {{ 'Active' if l['is_active'] else 'Removed' }}
+              </span>
+            </td>
+            <td>
+              {% if l['is_active'] %}
+              <form method="POST" action="{{ url_for('admin_remove_listing', lid=l['id']) }}" style="display:inline">
+                <button class="btn btn-outline-danger"
+                        style="font-size:0.72rem;padding:3px 10px;border-radius:50px">Remove</button>
+              </form>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ORDERS ────────────────────────────────────────────────────────── -->
+  <section id="orders" class="mb-5">
+    <h4 style="color:var(--green-deep);font-weight:700;margin-bottom:20px">🛒 Recent Orders</h4>
+    <div class="dash-card">
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr><th>#</th><th>Listing</th><th>Qty</th><th>Total</th><th>Type</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+          {% for o in all_orders %}
+          <tr>
+            <td>#{{ o['id'] }}</td>
+            <td>{{ o['listing_title'] or '—' }}</td>
+            <td>{{ o['quantity_kg'] }}kg</td>
+            <td>₹{{ o['total_price'] }}</td>
+            <td>
+              <span class="badge {{ 'bg-primary' if o['delivery_type']=='delivery' else 'bg-secondary' }}">
+                {{ o['delivery_type'] }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge status-{{ 'approved' if o['status']=='delivered' else 'transit' if o['status']=='in_transit' else 'pending' }}">
+                {{ o['status']|replace('_',' ')|title }}
+              </span>
+            </td>
+            <td style="font-size:0.8rem;color:var(--text-soft)">{{ o['created_at'][:10] }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── REVIEWS ───────────────────────────────────────────────────────── -->
+  <section id="reviews" class="mb-5">
+    <h4 style="color:var(--green-deep);font-weight:700;margin-bottom:20px">⭐ All Reviews</h4>
+    <div class="dash-card">
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr><th>#</th><th>Farmer</th><th>Stars</th><th>Review</th><th>Fake?</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+          {% for r in all_reviews %}
+          <tr {% if r['is_fake'] %}class="table-danger"{% endif %}>
+            <td>{{ r['id'] }}</td>
+            <td>{{ r['farm_name'] or r['farmer_name'] or '—' }}</td>
+            <td>{{ '⭐' * r['stars'] }}</td>
+            <td style="font-size:0.82rem;max-width:220px">{{ (r['review'] or '—')[:80] }}</td>
+            <td>
+              <span class="status-badge {{ 'status-rejected' if r['is_fake'] else 'status-approved' }}">
+                {{ 'Yes' if r['is_fake'] else 'No' }}
+              </span>
+            </td>
+            <td>
+              {% if not r['is_fake'] %}
+              <form method="POST" action="{{ url_for('admin_mark_fake', rid=r['id']) }}" style="display:inline">
+                <button class="btn btn-outline-danger"
+                        style="font-size:0.72rem;padding:3px 10px;border-radius:50px">Mark Fake</button>
+              </form>
+              {% else %}<span class="text-muted">—</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}{{ farmer['farm_name'] or farmer['name'] }} – PoultryHub{% endblock %}
+{% block content %}
+
+<section class="profile-hero">
+  <div class="container" style="position:relative;z-index:1">
+    <div class="d-flex flex-wrap align-items-center gap-4">
+      <div class="profile-avatar-lg">
+        {% if farmer['profile_image'] %}
+          <img src="{{ url_for('static', filename='images/uploads/'+farmer['profile_image']) }}"
+               style="width:120px;height:120px;border-radius:50%;object-fit:cover">
+        {% else %}🌾{% endif %}
+      </div>
+      <div>
+        <div class="profile-farm-name">{{ farmer['farm_name'] or farmer['name'] }}</div>
+        <div style="color:rgba(255,255,255,0.75)"><i class="bi bi-person me-1"></i>{{ farmer['name'] }}</div>
+        <div style="color:rgba(255,255,255,0.7);margin:6px 0">
+          <i class="bi bi-geo-alt me-1"></i>{{ farmer['district'] }}, {{ farmer['state'] }} – {{ farmer['pincode'] }}
+        </div>
+        <div class="rating-stars">
+          {% for i in range(farmer['avg_rating']|int) %}⭐{% endfor %}
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.7);margin-left:8px">
+            {{ farmer['avg_rating'] }}/5 ({{ farmer['total_ratings'] }} reviews)
+          </span>
+        </div>
+      </div>
+      <div class="ms-auto d-flex flex-wrap gap-2">
+        <a href="tel:{{ farmer['phone'] }}" class="contact-btn btn-call">
+          <i class="bi bi-telephone-fill"></i>Call Farmer
+        </a>
+        <a href="https://wa.me/91{{ farmer['phone'] }}" target="_blank" class="contact-btn btn-whatsapp">
+          <i class="bi bi-whatsapp"></i>WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- LISTINGS -->
+    <div class="col-lg-8">
+      <h3 style="font-family:'Playfair Display',serif;color:var(--green-deep);margin-bottom:20px">
+        Available Listings
+      </h3>
+      {% if listings %}
+      <div class="row g-3">
+        {% for l in listings %}
+        <div class="col-md-6">
+          <div class="listing-card h-100">
+            <div class="listing-img">
+              {% if l['image'] %}
+                <img src="{{ url_for('static', filename='images/uploads/'+l['image']) }}" alt="{{ l['title'] }}">
+              {% else %}🐔{% endif %}
+            </div>
+            <div class="listing-body">
+              <div class="listing-type">{{ l['chicken_type']|title }}</div>
+              <div class="listing-title">{{ l['title'] }}</div>
+              {% if l['description'] %}
+              <p style="font-size:0.82rem;color:var(--text-soft);margin:6px 0">
+                {{ l['description'][:100] }}{% if l['description']|length > 100 %}...{% endif %}
+              </p>
+              {% endif %}
+              <div class="d-flex align-items-baseline gap-1 mb-2">
+                <span class="listing-price">₹{{ l['price_per_kg'] }}</span>
+                <span class="listing-price-unit">/kg</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-3" style="font-size:0.8rem;color:var(--text-soft)">
+                📦 Stock: {{ l['stock_kg'] }}kg &nbsp;|&nbsp; Min: {{ l['min_order_kg'] }}kg
+              </div>
+              <div class="d-flex gap-2">
+                {% if session.user_id %}
+                  <a href="{{ url_for('place_order', listing_id=l['id']) }}"
+                     class="btn-order flex-grow-1 text-center">🛒 Order Now</a>
+                {% else %}
+                  <a href="{{ url_for('login') }}" class="btn-order flex-grow-1 text-center">Login to Order</a>
+                {% endif %}
+                <a href="tel:{{ farmer['phone'] }}"
+                   class="btn btn-sm btn-outline-success rounded-pill px-3">
+                  <i class="bi bi-telephone"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-5" style="color:var(--text-soft)">
+        <div style="font-size:3rem">🐔</div>
+        <p>No active listings at the moment. Check back soon!</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-4">
+
+      <!-- Farm Info -->
+      <div class="dash-card mb-4">
+        <div class="dash-card-title">
+          <i class="bi bi-info-circle" style="color:var(--green-main)"></i> Farm Info
+        </div>
+        {% if farmer['bio'] %}
+        <p style="font-size:0.88rem;color:var(--text-mid);line-height:1.7;margin-bottom:16px">
+          {{ farmer['bio'] }}
+        </p>
+        {% endif %}
+        <div style="font-size:0.85rem">
+          <div class="d-flex gap-2 align-items-start py-2" style="border-bottom:1px solid var(--green-mist)">
+            <i class="bi bi-truck mt-1" style="color:var(--green-main)"></i>
+            <div>
+              <strong>Delivery:</strong><br>
+              {% if farmer['delivery_available'] %}
+                Available &mdash; ₹{{ farmer['delivery_charge'] }} per order
+              {% else %}
+                Pickup only
+              {% endif %}
+            </div>
+          </div>
+          <div class="d-flex gap-2 align-items-start py-2" style="border-bottom:1px solid var(--green-mist)">
+            <i class="bi bi-geo-circle mt-1" style="color:var(--green-main)"></i>
+            <div><strong>Delivery Radius:</strong> {{ farmer['delivery_radius'] }} km</div>
+          </div>
+          <div class="d-flex gap-2 align-items-start py-2">
+            <i class="bi bi-house mt-1" style="color:var(--green-main)"></i>
+            <div><strong>Address:</strong><br>{{ farmer['farm_address'] or 'Not provided' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rate Farmer (buyers only) -->
+      {% if session.user_id and session.user_type == 'buyer' %}
+      <div class="dash-card mb-4">
+        <div class="dash-card-title">
+          <i class="bi bi-star-fill" style="color:var(--gold)"></i> Rate This Farmer
+        </div>
+        <form method="POST" action="{{ url_for('rate_farmer', farmer_id=farmer['id']) }}">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Your Rating</label>
+            <div class="d-flex gap-3 flex-wrap">
+              {% for n in [1,2,3,4,5] %}
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="stars" value="{{ n }}"
+                       id="star{{ n }}" {{ 'checked' if n==5 }}>
+                <label class="form-check-label" for="star{{ n }}">{{ n }}⭐</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Review (Optional)</label>
+            <textarea name="review" class="form-control" rows="3"
+                      placeholder="Share your experience with this farmer..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-warning rounded-pill w-100 fw-bold">
+            <i class="bi bi-star me-1"></i>Submit Review
+          </button>
+        </form>
+      </div>
+      {% endif %}
+
+      <!-- Buyer Reviews -->
+      <div class="dash-card">
+        <div class="dash-card-title">
+          <i class="bi bi-chat-quote" style="color:var(--green-main)"></i> Buyer Reviews
+        </div>
+        {% if ratings %}
+          {% for r in ratings %}
+          <div class="review-card">
+            <div class="d-flex justify-content-between align-items-center">
+              <span>{% for i in range(r['stars']) %}⭐{% endfor %}</span>
+              <span style="font-size:0.75rem;color:var(--text-soft)">{{ r['created_at'][:10] }}</span>
+            </div>
+            {% if r['buyer_name'] %}
+            <div style="font-size:0.78rem;color:var(--text-soft);margin-top:4px">
+              by {{ r['buyer_name'] }}
+            </div>
+            {% endif %}
+            {% if r['review'] %}
+            <p style="font-size:0.85rem;color:var(--text-mid);margin:6px 0 0">
+              "{{ r['review'] }}"
+            </p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p style="text-align:center;color:var(--text-soft);font-size:0.88rem;padding:16px 0">
+            No reviews yet. Be the first to review!
+          </p>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

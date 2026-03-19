@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Delivery Dashboard – PoultryHub{% endblock %}
+{% block content %}
+<div class="row g-0" style="min-height:calc(100vh - 80px)">
+
+  <!-- SIDEBAR -->
+  <div class="col-lg-2 col-md-3 dashboard-sidebar">
+    <div class="sidebar-profile">
+      <div class="sidebar-avatar">🚚</div>
+      <div class="sidebar-name">{{ partner['name'] }}</div>
+      <div class="sidebar-badge">Delivery Partner</div>
+      <div class="mt-2">
+        {% if partner['is_approved'] %}
+          <span class="badge" style="background:var(--green-light);color:var(--green-deep)">✅ Active</span>
+        {% else %}
+          <span class="badge" style="background:var(--gold);color:var(--green-deep)">⏳ Pending</span>
+        {% endif %}
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#deliveries" class="sidebar-link active"><i class="bi bi-truck"></i>Deliveries</a>
+      <a href="#stats"      class="sidebar-link"><i class="bi bi-bar-chart"></i>Stats</a>
+    </nav>
+  </div>
+
+  <!-- MAIN -->
+  <div class="col-lg-10 col-md-9 main-content">
+
+    {% if not partner['is_approved'] %}
+    <div class="alert alert-warning mb-4">
+      <i class="bi bi-clock me-2"></i>
+      <strong>Account Pending Approval.</strong> Our admin team will review your account shortly.
+    </div>
+    {% endif %}
+
+    <h2 class="mb-4" style="font-family:'Playfair Display',serif;color:var(--green-deep)">
+      Delivery Dashboard
+    </h2>
+
+    <!-- STATS -->
+    <section id="stats" class="mb-5">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="metric-card">
+            <div class="metric-number">{{ total }}</div>
+            <div class="metric-label">Total Assigned</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="metric-card"
+               style="background:linear-gradient(135deg,#f4a832,#fcd282);color:var(--green-deep)">
+            <div class="metric-number">{{ pending }}</div>
+            <div class="metric-label">Pending / Active</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="metric-card" style="background:linear-gradient(135deg,#2d6a4f,#52b788)">
+            <div class="metric-number">{{ delivered }}</div>
+            <div class="metric-label">Delivered</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DELIVERIES -->
+    <section id="deliveries">
+      <div class="dash-card">
+        <div class="dash-card-title">
+          <i class="bi bi-truck" style="color:var(--green-main)"></i> My Delivery Orders
+        </div>
+
+        {% if orders %}
+        <div class="row g-3">
+          {% for o in orders %}
+          <div class="col-md-6">
+            <div class="p-3 border rounded-3"
+                 style="border-color:var(--green-mist)!important;
+                        background:{{ 'var(--green-foam)' if o['status']=='in_transit' else '#fff' }}">
+
+              <div class="d-flex justify-content-between mb-2">
+                <strong style="color:var(--green-deep)">Order #{{ o['id'] }}</strong>
+                <span class="status-badge
+                  {{ 'status-approved'  if o['status']=='delivered'
+                     else 'status-transit' if o['status']=='in_transit'
+                     else 'status-pending' }}">
+                  {{ o['status']|replace('_',' ')|title }}
+                </span>
+              </div>
+
+              <div style="font-size:0.85rem;color:var(--text-mid)">
+                <div class="mb-1">
+                  <i class="bi bi-box me-1"></i>
+                  {{ o['listing_title'] or '—' }} ({{ o['quantity_kg'] }}kg)
+                  &nbsp;·&nbsp; ₹{{ o['total_price'] }}
+                </div>
+                {% if o['farm_name'] or o['farmer_name'] %}
+                <div class="mb-1">
+                  <i class="bi bi-shop me-1"></i>
+                  {{ o['farm_name'] or o['farmer_name'] }}
+                </div>
+                {% endif %}
+                {% if o['delivery_address'] %}
+                <div class="mt-1 p-2 rounded" style="background:var(--green-foam);font-size:0.8rem">
+                  <i class="bi bi-geo-alt me-1"></i>{{ o['delivery_address'][:100] }}
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- Contact Buttons -->
+              <div class="d-flex gap-2 mt-3 flex-wrap">
+                {% if o['farmer_phone'] %}
+                <a href="tel:{{ o['farmer_phone'] }}"
+                   class="contact-btn btn-call" style="font-size:0.78rem;padding:6px 12px">
+                  <i class="bi bi-telephone me-1"></i>Farmer
+                </a>
+                <a href="https://wa.me/91{{ o['farmer_phone'] }}" target="_blank"
+                   class="contact-btn btn-whatsapp" style="font-size:0.78rem;padding:6px 12px">
+                  <i class="bi bi-whatsapp me-1"></i>Farmer
+                </a>
+                {% endif %}
+                {% if o['buyer_phone'] %}
+                <a href="tel:{{ o['buyer_phone'] }}"
+                   class="contact-btn" style="font-size:0.78rem;padding:6px 12px;background:#6c757d;color:#fff;border-radius:50px;text-decoration:none">
+                  <i class="bi bi-telephone me-1"></i>Buyer
+                </a>
+                {% endif %}
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="d-flex gap-2 mt-2 flex-wrap">
+                {% if o['status'] == 'assigned' %}
+                <form method="POST"
+                      action="{{ url_for('delivery_action', oid=o['id'], action='accept') }}">
+                  <button class="btn btn-sm btn-success rounded-pill px-3">✅ Accept</button>
+                </form>
+                <form method="POST"
+                      action="{{ url_for('delivery_action', oid=o['id'], action='reject') }}">
+                  <button class="btn btn-sm btn-danger rounded-pill px-3">❌ Reject</button>
+                </form>
+                {% elif o['status'] == 'in_transit' %}
+                <form method="POST"
+                      action="{{ url_for('delivery_action', oid=o['id'], action='delivered') }}">
+                  <button class="btn btn-sm btn-primary rounded-pill px-3">
+                    📦 Mark as Delivered
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="text-center py-5" style="color:var(--text-soft)">
+          <div style="font-size:3rem;margin-bottom:12px">🚚</div>
+          <p>No deliveries assigned yet.<br>
+             <small>Farmers will assign orders once your account is approved.</small>
+          </p>
+        </div>
+        {% endif %}
+
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

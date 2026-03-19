@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Find Farmers – PoultryHub{% endblock %}
+{% block content %}
+
+<section class="search-hero">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h1 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900;font-size:2.5rem">Find Poultry Farmers</h1>
+      <p style="color:rgba(255,255,255,0.75)">Verified farmers across India, sorted by rating</p>
+    </div>
+    <form method="GET" action="{{ url_for('farmers_directory') }}" class="row g-2 justify-content-center">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control form-control-lg" placeholder="🔍 Search by farm name..." value="{{ q }}">
+      </div>
+      <div class="col-md-3">
+        <select name="state" class="form-select form-select-lg">
+          <option value="">All States</option>
+          {% for s in states %}<option value="{{ s['state'] }}" {{ 'selected' if state == s['state'] }}>{{ s['state'] }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="district" class="form-control form-control-lg" placeholder="District" value="{{ district }}">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">Search</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="alert d-flex align-items-center gap-3 mb-4" style="background:#fff;border:var(--border-green);border-radius:var(--radius)">
+    <span style="font-size:1.8rem">📍</span>
+    <div class="flex-grow-1">
+      <strong>Use GPS to find farmers near you</strong>
+      <div style="font-size:0.85rem;color:var(--text-soft)">Enable location to see nearby farmers first.</div>
+    </div>
+    <button class="btn btn-success btn-sm rounded-pill" onclick="getLocation()"><i class="bi bi-geo-alt me-1"></i>Use My Location</button>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="mb-0 text-muted"><strong>{{ total }}</strong> farmer{{ 's' if total != 1 }} found</p>
+    {% if q or state or district %}
+    <a href="{{ url_for('farmers_directory') }}" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-x me-1"></i>Clear Filters</a>
+    {% endif %}
+  </div>
+
+  {% if enriched %}
+  <div class="row g-4">
+    {% for item in enriched %}{% set f = item.farmer %}
+    <div class="col-lg-4 col-md-6">
+      <div class="farmer-card h-100">
+        <div class="farmer-card-header">
+          <div class="d-flex align-items-center gap-3">
+            <div class="farmer-avatar">
+              {% if f['profile_image'] %}<img src="{{ url_for('static', filename='images/uploads/'+f['profile_image']) }}" style="width:72px;height:72px;border-radius:50%;object-fit:cover">{% else %}🌾{% endif %}
+            </div>
+            <div>
+              <div class="farmer-name" style="color:#fff">{{ f['farm_name'] or f['name'] }}</div>
+              <div style="color:rgba(255,255,255,0.7);font-size:0.8rem">by {{ f['name'] }}</div>
+              <div class="stars-row mt-1">
+                {% for i in range(f['avg_rating']|int) %}⭐{% endfor %}
+                <span style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-left:4px">{{ f['avg_rating'] }} ({{ f['total_ratings'] }})</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="farmer-card-body">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <div class="location-badge"><i class="bi bi-geo-alt"></i>{{ f['district'] }}, {{ f['state'] }}</div>
+            {% if f['delivery_available'] %}
+            <div class="location-badge" style="background:#d1e7dd;color:#0a4e28"><i class="bi bi-truck"></i>₹{{ f['delivery_charge'] }}</div>
+            {% else %}
+            <div class="location-badge" style="background:#f8d7da;color:#842029"><i class="bi bi-x-circle"></i>Pickup Only</div>
+            {% endif %}
+          </div>
+          {% if item.listings %}
+          <div class="mb-3">
+            {% for l in item.listings %}
+            <div class="d-flex justify-content-between py-1" style="border-bottom:1px solid var(--green-mist);font-size:0.82rem">
+              <span>🐔 {{ l['title'] }}</span>
+              <strong style="color:var(--green-mid)">₹{{ l['price_per_kg'] }}/kg</strong>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p style="font-size:0.82rem;color:var(--text-soft)">No active listings currently.</p>
+          {% endif %}
+          <div class="d-flex gap-2">
+            <a href="{{ url_for('farmer_profile', fid=f['id']) }}" class="btn-view-farmer flex-grow-1 justify-content-center">View Profile <i class="bi bi-arrow-right"></i></a>
+            <a href="tel:{{ f['phone'] }}" class="contact-btn btn-call" style="padding:8px 12px"><i class="bi bi-telephone-fill"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <div style="font-size:4rem;margin-bottom:16px">🌾</div>
+    <h4 style="color:var(--green-deep)">No farmers found</h4>
+    <p class="text-muted">Try a different search or <a href="{{ url_for('register', user_type='farmer') }}" style="color:var(--green-main)">become a farmer</a>.</p>
+    <a href="{{ url_for('farmers_directory') }}" class="btn btn-success rounded-pill mt-2">View All Farmers</a>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function getLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      p => alert('📍 Location: ' + p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4) + '\nNearest farmers will be prioritised.'),
+      e => alert('Location error: ' + e.message)
+    );
+  } else alert('Geolocation not supported.');
+}
+</script>
+{% endblock %}

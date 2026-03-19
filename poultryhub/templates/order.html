@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block title %}Place Order – PoultryHub{% endblock %}
+{% block content %}
+
+<section class="order-hero">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-3">
+        <li class="breadcrumb-item"><a href="{{ url_for('home') }}" style="color:rgba(255,255,255,0.7)">Home</a></li>
+        <li class="breadcrumb-item">
+          <a href="{{ url_for('farmer_profile', fid=listing['farmer_id']) }}"
+             style="color:rgba(255,255,255,0.7)">{{ listing['farm_name'] or listing['farmer_name'] }}</a>
+        </li>
+        <li class="breadcrumb-item active text-white">Place Order</li>
+      </ol>
+    </nav>
+    <h1 style="font-family:'Playfair Display',serif;color:#fff;font-weight:900">Place Your Order</h1>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4 justify-content-center">
+
+    <!-- PRODUCT INFO -->
+    <div class="col-lg-4">
+      <div class="dash-card mb-3">
+        <div class="dash-card-title">
+          <i class="bi bi-card-list" style="color:var(--green-main)"></i> Product Details
+        </div>
+        <div style="width:100%;height:200px;border-radius:12px;overflow:hidden;
+                    background:var(--green-mist);display:flex;align-items:center;
+                    justify-content:center;font-size:4rem;margin-bottom:16px">
+          {% if listing['image'] %}
+            <img src="{{ url_for('static', filename='images/uploads/'+listing['image']) }}"
+                 style="width:100%;height:200px;object-fit:cover">
+          {% else %}🐔{% endif %}
+        </div>
+        <h5 style="color:var(--green-deep);font-weight:700">{{ listing['title'] }}</h5>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Type:</span>
+          <span class="listing-type">{{ listing['chicken_type']|title }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Price per kg:</span>
+          <span style="font-weight:700;color:var(--green-mid);font-size:1.2rem">₹{{ listing['price_per_kg'] }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Available Stock:</span>
+          <span style="font-weight:600">{{ listing['stock_kg'] }} kg</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Min Order:</span>
+          <span>{{ listing['min_order_kg'] }} kg</span>
+        </div>
+        {% if listing['description'] %}
+        <hr>
+        <p style="font-size:0.85rem;color:var(--text-soft);margin:0">{{ listing['description'] }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Sold By -->
+      <div class="dash-card">
+        <div class="dash-card-title">
+          <i class="bi bi-person-circle" style="color:var(--green-main)"></i> Sold By
+        </div>
+        <div class="d-flex gap-3 align-items-center mb-3">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--green-mist);
+                      display:flex;align-items:center;justify-content:center;font-size:1.5rem">
+            🌾
+          </div>
+          <div>
+            <div style="font-weight:700;color:var(--green-deep)">
+              {{ listing['farm_name'] or listing['farmer_name'] }}
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-soft)">
+              <i class="bi bi-geo-alt me-1"></i>{{ listing['district'] }}, {{ listing['state'] }}
+            </div>
+            <div style="color:var(--gold);font-size:0.82rem">
+              {% for i in range(listing['avg_rating']|int) %}⭐{% endfor %}
+              {{ listing['avg_rating'] }}
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="tel:{{ listing['farmer_phone'] }}"
+             class="contact-btn btn-call flex-grow-1 justify-content-center"
+             style="font-size:0.82rem">
+            <i class="bi bi-telephone me-1"></i>Call
+          </a>
+          <a href="https://wa.me/91{{ listing['farmer_phone'] }}" target="_blank"
+             class="contact-btn btn-whatsapp flex-grow-1 justify-content-center"
+             style="font-size:0.82rem">
+            <i class="bi bi-whatsapp me-1"></i>WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDER FORM -->
+    <div class="col-lg-6">
+      <div class="dash-card">
+        <div class="dash-card-title">
+          <i class="bi bi-cart-check" style="color:var(--green-main)"></i> Order Details
+        </div>
+        <form method="POST" id="orderForm">
+
+          <!-- Quantity -->
+          <div class="mb-4">
+            <label class="form-label fw-bold">Quantity (kg)</label>
+            <input type="number" name="quantity_kg" id="qtyInput" class="form-control form-control-lg"
+                   min="{{ listing['min_order_kg'] }}" max="{{ listing['stock_kg'] }}"
+                   step="0.5" value="{{ listing['min_order_kg'] }}" required>
+            <small class="text-muted">
+              Min: {{ listing['min_order_kg'] }}kg &nbsp;|&nbsp; Available: {{ listing['stock_kg'] }}kg
+            </small>
+          </div>
+
+          <!-- Delivery Type -->
+          <div class="mb-4">
+            <label class="form-label fw-bold">Delivery Option</label>
+            <div class="d-flex gap-3">
+              <div class="delivery-option flex-grow-1 selected" id="pickupOpt"
+                   onclick="selectDelivery('pickup')" style="cursor:pointer">
+                <div style="font-size:1.5rem;margin-bottom:6px">🏠</div>
+                <div style="font-weight:700;color:var(--green-deep)">Self Pickup</div>
+                <div style="font-size:0.8rem;color:var(--text-soft)">Free – collect from farm</div>
+                <input type="radio" name="delivery_type" value="pickup" checked style="display:none">
+              </div>
+              {% if listing['delivery_available'] %}
+              <div class="delivery-option flex-grow-1" id="deliveryOpt"
+                   onclick="selectDelivery('delivery')" style="cursor:pointer">
+                <div style="font-size:1.5rem;margin-bottom:6px">🚚</div>
+                <div style="font-weight:700;color:var(--green-deep)">Home Delivery</div>
+                <div style="font-size:0.8rem;color:var(--text-soft)">+₹{{ listing['delivery_charge'] }} charge</div>
+                <input type="radio" name="delivery_type" value="delivery" style="display:none">
+              </div>
+              {% else %}
+              <div class="delivery-option flex-grow-1" style="opacity:0.45;cursor:not-allowed">
+                <div style="font-size:1.5rem;margin-bottom:6px">❌</div>
+                <div style="font-weight:700;color:var(--green-deep)">Home Delivery</div>
+                <div style="font-size:0.8rem;color:var(--text-soft)">Not available from this farm</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Delivery Address -->
+          <div class="mb-4" id="addressBox" style="display:none">
+            <label class="form-label fw-bold">Delivery Address</label>
+            <textarea name="delivery_address" class="form-control" rows="3"
+                      placeholder="Full delivery address with landmark and pincode..."></textarea>
+          </div>
+
+          <!-- Price Breakdown -->
+          <div class="price-breakdown mb-4">
+            <h6 style="font-weight:700;color:var(--green-deep);margin-bottom:12px">💰 Price Summary</h6>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">
+                Chicken (<span id="qtyDisplay">{{ listing['min_order_kg'] }}</span>kg × ₹{{ listing['price_per_kg'] }})
+              </span>
+              <span id="basePrice" style="font-weight:600">
+                ₹{{ (listing['min_order_kg'] * listing['price_per_kg'])|int }}
+              </span>
+            </div>
+            <div class="d-flex justify-content-between mb-1" id="deliveryRow" style="display:none!important">
+              <span class="text-muted">Delivery Charge</span>
+              <span style="font-weight:600">₹{{ listing['delivery_charge'] }}</span>
+            </div>
+            <hr style="border-color:var(--green-mist)">
+            <div class="d-flex justify-content-between">
+              <span style="font-weight:700;color:var(--green-deep)">Total Amount</span>
+              <span id="totalPrice"
+                    style="font-weight:800;color:var(--green-mid);font-size:1.2rem">
+                ₹{{ (listing['min_order_kg'] * listing['price_per_kg'])|int }}
+              </span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-green">
+            <i class="bi bi-check-circle me-2"></i>Confirm Order
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const pricePerKg = {{ listing['price_per_kg'] }};
+const deliveryCharge = {{ listing['delivery_charge'] }};
+let currentMode = 'pickup';
+
+function selectDelivery(mode) {
+  currentMode = mode;
+  document.getElementById('pickupOpt').classList.toggle('selected', mode === 'pickup');
+  const dOpt = document.getElementById('deliveryOpt');
+  if (dOpt) dOpt.classList.toggle('selected', mode === 'delivery');
+  document.querySelectorAll('input[name="delivery_type"]').forEach(r => r.checked = r.value === mode);
+  document.getElementById('addressBox').style.display = mode === 'delivery' ? 'block' : 'none';
+  updatePrice();
+}
+
+function updatePrice() {
+  const qty   = parseFloat(document.getElementById('qtyInput').value) || 0;
+  const base  = qty * pricePerKg;
+  const extra = currentMode === 'delivery' ? deliveryCharge : 0;
+  document.getElementById('qtyDisplay').textContent = qty;
+  document.getElementById('basePrice').textContent  = '₹' + Math.round(base);
+  document.getElementById('totalPrice').textContent = '₹' + Math.round(base + extra);
+  const dRow = document.getElementById('deliveryRow');
+  dRow.style.display = currentMode === 'delivery' ? 'flex' : 'none';
+}
+
+document.getElementById('qtyInput').addEventListener('input', updatePrice);
+</script>
+{% endblock %}
